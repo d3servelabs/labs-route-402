@@ -10,13 +10,22 @@ import { routingDecisions, settlementState, facilitatorConnections } from "@/lib
 import { getAdapter } from "@/lib/facilitators";
 import { buildRoutingContext } from "@/lib/routing/context";
 import { evaluateRuleset } from "@/lib/routing/eval";
-import { loadActiveRuleset, loadEligibleConnections } from "@/lib/routing/selection";
+import {
+  loadActiveRuleset,
+  loadEligibleConnections,
+  type EligibleConnection,
+} from "@/lib/routing/selection";
 import type { SettleResNormalized } from "@/lib/types/x402";
 import { settleRequestSchema } from "@/lib/types/x402-schema";
 import { tasks } from "@trigger.dev/sdk";
 import { and, eq } from "drizzle-orm";
 
 export const runtime = "nodejs";
+
+type SelectedConnection = Pick<
+  EligibleConnection,
+  "id" | "name" | "provider" | "credentialsEnc"
+>;
 
 function stripRawProvider<T extends { rawProvider?: unknown }>(value: T) {
   const { rawProvider: _rawProvider, ...safe } = value;
@@ -152,14 +161,7 @@ export async function POST(request: Request) {
     )
     .limit(1);
 
-  let selected = null as
-    | {
-        id: string;
-        name: string;
-        provider: "cdp" | "thirdweb";
-        credentialsEnc: unknown;
-      }
-    | null;
+  let selected: SelectedConnection | null = null;
   let ruleName = existing[0]?.connectionId ? "sticky" : "default";
 
   if (existing[0]?.connectionId) {
