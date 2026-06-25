@@ -2,6 +2,10 @@
 
 This file tells coding agents how to work in the Route402 repo safely and consistently.
 
+## Vercel Preview Builds
+
+- Don't forget to trigger preview build on vercel if needed, the automated trigger has been turn off. Use your judgement if that's absolutely necessary, most of time not.
+
 ## Project summary
 
 Route402 is a multi-tenant router/proxy for x402 facilitator APIs. It exposes a facilitator-compatible facade:
